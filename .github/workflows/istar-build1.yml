@@ -49,7 +49,8 @@ jobs:
           tar -xjf arm.tar.bz2 -C "$HOME/arm" --strip-components=1
 
           "$HOME/arm/bin/arm-none-eabi-gcc" --version
-                - name: Install legacy Python
+
+      - name: Install legacy Python
 
         run: |
 
@@ -71,7 +72,9 @@ jobs:
 
         run: |
 
-          make -f clouds/makefile TOOLCHAIN_PATH="$HOME/arm/"
+          python --version
+
+          make -f clouds/makefile TOOLCHAIN_PATH="$HOME/arm/" all
 
           make -f clouds/makefile TOOLCHAIN_PATH="$HOME/arm/" bin
 
@@ -82,6 +85,12 @@ jobs:
           ls -lh build/clouds/
 
           "$HOME/arm/bin/arm-none-eabi-size" build/clouds/clouds.elf
+
+          test -s build/clouds/clouds.bin
+
+          test -s build/clouds/clouds.hex
+
+          test -s build/clouds/clouds.elf
 
       - name: Save compiled firmware
 
