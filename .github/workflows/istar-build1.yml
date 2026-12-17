@@ -82,8 +82,5 @@ jobs:
 
             build/clouds/clouds.elf
 
-          if-no-files-found: error
+          if-no-files-found: errorn
 
-          ls clouds
-
-          echo "Environment test passed"
