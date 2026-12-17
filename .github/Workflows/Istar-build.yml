@@ -1,0 +1,39 @@
+name: ISTAR M-02 Build
+
+on:
+
+  workflow_dispatch:
+
+permissions:
+
+  contents: read
+
+jobs:
+
+  environment-test:
+
+    runs-on: ubuntu-24.04
+
+    steps:
+
+      - name: Download ISTAR source
+
+        uses: actions/checkout@v4
+
+      - name: Initialize Clouds libraries
+
+        run: |
+
+          git submodule update --init --recursive -- stmlib stm_audio_bootloader
+
+      - name: Test development environment
+
+        run: |
+
+          echo "ISTAR M-02 Development Environment"
+
+          test -f clouds/makefile
+
+          ls clouds
+
+          echo "Environment test passed"
