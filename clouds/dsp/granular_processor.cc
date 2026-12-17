@@ -256,8 +256,37 @@ void GranularProcessor::Process(
         &out_[0].r, &out_[0].r, size, 2);
   }
   
-  // This is what is fed back. Reverb is not fed back.
+  
+
+  // ISTAR M-02 ABYSS
+
+  // RITUAL Tape Engine v0.01
+
+  // Stereo nonlinear tape feedback saturation
+
   copy(&out_[0], &out_[size], &fb_[0]);
+
+  if (playback_mode_ == PLAYBACK_MODE_LOOPING_DELAY) {
+
+    float drive = parameters_.density * 2.0f;
+
+    for (size_t i = 0; i < size; ++i) {
+
+      float l = fb_[i].l;
+
+      float r = fb_[i].r;
+
+      float abs_l = l < 0.0f ? -l : l;
+
+      float abs_r = r < 0.0f ? -r : r;
+
+      fb_[i].l = l / (1.0f + drive * abs_l);
+
+      fb_[i].r = r / (1.0f + drive * abs_r);
+
+    }
+
+  }
   
   // Apply reverb.
   float reverb_amount = parameters_.reverb * 0.95f;
