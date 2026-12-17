@@ -46,7 +46,7 @@ jobs:
 
           mkdir -p "$HOME/arm"
 
-          tar -xjf arm.tar.bz2 -C "$HOME/arm" --strip-components=1
+          tar -xjf arm.tar.bz2 -C "$HOME/arm/" --strip-components=1
 
           "$HOME/arm/bin/arm-none-eabi-gcc" --version
 
@@ -78,6 +78,16 @@ jobs:
 
           make -f clouds/makefile TOOLCHAIN_PATH="$HOME/arm/" bin
 
+      - name: Generate firmware WAV
+
+        run: |
+
+          make -f clouds/makefile TOOLCHAIN_PATH="$HOME/arm/" wav
+
+          test -s build/clouds/clouds.wav
+
+          cp build/clouds/clouds.wav build/clouds/ISTAR-M02-Baseline.wav
+
       - name: Verify firmware
 
         run: |
@@ -92,13 +102,21 @@ jobs:
 
           test -s build/clouds/clouds.elf
 
+          test -s build/clouds/ISTAR-M02-Baseline.wav
+
+      - name: Verify WAV format
+
+        run: |
+
+          python -c "import wave; w=wave.open('build/clouds/ISTAR-M02-Baseline.wav','rb'); print(w.getparams()); assert w.getframerate()==48000 and w.getnchannels()==1 and w.getsampwidth()==2 and w.getnframes()>0; w.close()"
+
       - name: Save compiled firmware
 
         uses: actions/upload-artifact@v6
 
         with:
 
-          name: ISTAR-M02-Clouds-Baseline
+          name: ISTAR-M02-Clouds-Baseline-WAV
 
           path: |
 
@@ -108,5 +126,6 @@ jobs:
 
             build/clouds/clouds.elf
 
-          if-no-files-found: error
+            build/clouds/ISTAR-M02-Baseline.wav
 
+          if-no-files-found: error
