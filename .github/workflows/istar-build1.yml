@@ -1,3 +1,5 @@
+
+
 name: ISTAR M-02 Build
 
 on:
@@ -10,9 +12,11 @@ permissions:
 
 jobs:
 
-  environment-test:
+  compile-clouds:
 
     runs-on: ubuntu-24.04
+
+    timeout-minutes: 20
 
     steps:
 
@@ -26,13 +30,59 @@ jobs:
 
           git submodule update --init --recursive -- stmlib stm_audio_bootloader
 
-      - name: Test development environment
+      - name: Install compiler dependencies
 
         run: |
 
-          echo "ISTAR M-02 Development Environment"
+          sudo apt-get update
 
-          test -f clouds/makefile
+          sudo apt-get install -y libc6-i386 lib32stdc++6 lib32z1
+
+      - name: Install ARM GCC 4.8
+
+        run: |
+
+          curl -fL --retry 3 "https://launchpad.net/gcc-arm-embedded/4.8/4.8-2013-q4-major/+download/gcc-arm-none-eabi-4_8-2013q4-20131204-linux.tar.bz2" -o arm.tar.bz2
+
+          mkdir -p "$HOME/arm"
+
+          tar -xjf arm.tar.bz2 -C "$HOME/arm" --strip-components=1
+
+          "$HOME/arm/bin/arm-none-eabi-gcc" --version
+
+      - name: Compile original Clouds firmware
+
+        run: |
+
+          make -f clouds/makefile TOOLCHAIN_PATH="$HOME/arm/"
+
+          make -f clouds/makefile TOOLCHAIN_PATH="$HOME/arm/" bin
+
+      - name: Verify firmware
+
+        run: |
+
+          ls -lh build/clouds/
+
+          "$HOME/arm/bin/arm-none-eabi-size" build/clouds/clouds.elf
+
+      - name: Save compiled firmware
+
+        uses: actions/upload-artifact@v6
+
+        with:
+
+          name: ISTAR-M02-Clouds-Baseline
+
+          path: |
+
+            build/clouds/clouds.bin
+
+            build/clouds/clouds.hex
+
+            build/clouds/clouds.elf
+
+          if-no-files-found: error
 
           ls clouds
 
