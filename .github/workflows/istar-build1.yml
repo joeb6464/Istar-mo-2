@@ -99,5 +99,5 @@ jobs:
 
             build/clouds/clouds.elf
 
-          if-no-files-found: errorn
+          if-no-files-found: error
 
