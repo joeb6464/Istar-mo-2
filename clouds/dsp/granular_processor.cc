@@ -217,6 +217,14 @@ void GranularProcessor::Process(
     float diffusion = playback_mode_ == PLAYBACK_MODE_GRANULAR 
         ? texture > 0.75f ? (texture - 0.75f) * 4.0f : 0.0f
         : parameters_.density;
+    
+
+    if (playback_mode_ == PLAYBACK_MODE_LOOPING_DELAY) {
+
+      diffusion = 0.08f;
+
+    }
+
     diffuser_.set_amount(diffusion);
     diffuser_.Process(out_, size);
   }
@@ -258,31 +266,44 @@ void GranularProcessor::Process(
   
   
 
+
   // ISTAR M-02 ABYSS
 
-  // RITUAL Tape Engine v0.01
+  // RITUAL Tape Engine v0.02
 
-  // Stereo nonlinear tape feedback saturation
+  // Dedicated stereo tape drive
 
   copy(&out_[0], &out_[size], &fb_[0]);
 
   if (playback_mode_ == PLAYBACK_MODE_LOOPING_DELAY) {
 
-    float drive = parameters_.density * 2.0f;
+    float drive = parameters_.density;
+
+    CONSTRAIN(drive, 0.0f, 1.0f);
+
+    float gain = 1.0f + 7.0f * drive * drive;
 
     for (size_t i = 0; i < size; ++i) {
 
-      float l = fb_[i].l;
+      float l = out_[i].l;
 
-      float r = fb_[i].r;
+      float r = out_[i].r;
 
-      float abs_l = l < 0.0f ? -l : l;
+      float x = l * gain;
 
-      float abs_r = r < 0.0f ? -r : r;
+      float y = r * gain;
 
-      fb_[i].l = l / (1.0f + drive * abs_l);
+      CONSTRAIN(x, -1.0f, 1.0f);
 
-      fb_[i].r = r / (1.0f + drive * abs_r);
+      CONSTRAIN(y, -1.0f, 1.0f);
+
+      float sat_l = x * (1.5f - 0.5f * x * x);
+
+      float sat_r = y * (1.5f - 0.5f * y * y);
+
+      out_[i].l = l + drive * (0.8f * sat_l - l);
+
+      out_[i].r = r + drive * (0.8f * sat_r - r);
 
     }
 
